@@ -483,11 +483,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\413\\Desktop\\HabitTracker\\HabitTracker.csproj",
+      "projectUniqueName": "C:\\Users\\413\\Desktop\\ИСП31\\участник В\\PraktikaIvanov\\HabitTracker\\HabitTracker.csproj",
       "projectName": "HabitTracker",
-      "projectPath": "C:\\Users\\413\\Desktop\\HabitTracker\\HabitTracker.csproj",
+      "projectPath": "C:\\Users\\413\\Desktop\\ИСП31\\участник В\\PraktikaIvanov\\HabitTracker\\HabitTracker.csproj",
       "packagesPath": "C:\\Users\\413\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\413\\Desktop\\HabitTracker\\obj\\",
+      "outputPath": "C:\\Users\\413\\Desktop\\ИСП31\\участник В\\PraktikaIvanov\\HabitTracker\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
