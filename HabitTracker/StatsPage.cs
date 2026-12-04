@@ -1,25 +1,28 @@
 #nullable disable
 using System;
+using System.Collections.Generic;
 using System.Data;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace HabitTracker
 {
     /// <summary>
-    /// Статистика выполнения привычек.
+    /// Статистика выполнения привычек в виде полос прогресса.
     /// all = false — статистика текущего пользователя по его привычкам;
     /// all = true — сводный отчёт по всем пользователям (менеджер и администратор).
     /// </summary>
     public class StatsPage : UserControl, IPage
     {
         private readonly bool all;
-        private readonly DataGridView grid = Ui.NewGrid();
+        private readonly CardList list = new CardList();
+        private DataTable lastData;
 
         public StatsPage(bool all)
         {
             this.all = all;
             Dock = DockStyle.Fill;
-            Controls.Add(grid);
+            Controls.Add(list);
 
             var bottom = Ui.Bar(DockStyle.Bottom);
             bottom.Controls.Add(Ui.Btn("Обновить", Reload));
@@ -60,12 +63,83 @@ namespace HabitTracker
                     "ORDER BY \"Процент выполнения\" DESC, h.name",
                     Db.P("uid", Session.UserId));
             }
-            Ui.BindGrid(grid, data);
+            lastData = data;
+
+            var cards = new List<Control>();
+            foreach (DataRow row in data.Rows)
+            {
+                string name = row[all ? "Пользователь" : "Привычка"].ToString();
+                double percent = Convert.ToDouble(row["Процент выполнения"]);
+                string summary = "Отметок: " + row["Отметок"] + "   •   выполнено: " + row["Выполнено"];
+                if (all) summary = "Привычек: " + row["Привычек"] + "   •   " + summary;
+                cards.Add(BuildRow(name, summary, percent));
+            }
+
+            list.Fill(cards, all
+                ? "Пока нет данных для отчёта."
+                : "Здесь появится статистика, когда вы добавите привычки и начнёте их отмечать.");
+        }
+
+        private Panel BuildRow(string name, string summary, double percent)
+        {
+            var card = new Panel { Height = 88, BackColor = Theme.Surface };
+            card.Width = list.CardWidth;
+
+            var lblName = new Label
+            {
+                Text = name,
+                Font = new Font("Segoe UI Semibold", 12F),
+                ForeColor = Theme.TextColor,
+                AutoSize = false,
+                AutoEllipsis = true,
+                Left = 20,
+                Top = 10,
+                Width = card.Width - 160,
+                Height = 26
+            };
+            lblName.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+
+            var lblPercent = new Label
+            {
+                Text = Math.Round(percent) + "%",
+                Font = new Font("Segoe UI Semibold", 16F),
+                ForeColor = Theme.Primary,
+                AutoSize = false,
+                TextAlign = ContentAlignment.MiddleRight,
+                Left = card.Width - 120,
+                Top = 6,
+                Width = 100,
+                Height = 34
+            };
+            lblPercent.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+
+            var lblSummary = new Label
+            {
+                Text = summary,
+                Font = Theme.BaseFont,
+                ForeColor = Theme.Muted,
+                AutoSize = false,
+                AutoEllipsis = true,
+                Left = 20,
+                Top = 38,
+                Width = card.Width - 40,
+                Height = 22
+            };
+            lblSummary.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+
+            var bar = new BarPanel { Left = 20, Top = 66, Width = card.Width - 40, Height = 10, Fraction = percent / 100.0 };
+            bar.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+
+            card.Controls.Add(lblName);
+            card.Controls.Add(lblPercent);
+            card.Controls.Add(lblSummary);
+            card.Controls.Add(bar);
+            return card;
         }
 
         private void Export()
         {
-            Reports.ExportToExcel(grid.DataSource as DataTable, all ? "Сводный отчёт" : "Моя статистика");
+            Reports.ExportToExcel(lastData, all ? "Сводный отчёт" : "Моя статистика");
         }
     }
 }

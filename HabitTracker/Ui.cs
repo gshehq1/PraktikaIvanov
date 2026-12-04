@@ -117,8 +117,8 @@ namespace HabitTracker
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 WrapContents = true,
-                BackColor = Theme.Surface,
-                Padding = new Padding(8, 6, 8, 6)
+                BackColor = Theme.Background,
+                Padding = new Padding(10, 8, 10, 8)
             };
         }
 
@@ -137,6 +137,69 @@ namespace HabitTracker
                 catch (Exception ex) { Errors.Show(ex); }
             };
             return button;
+        }
+
+        /// <summary>Удалить все элементы из панели.</summary>
+        public static void ClearControls(Control parent)
+        {
+            var old = new System.Collections.Generic.List<Control>();
+            foreach (Control control in parent.Controls) old.Add(control);
+            parent.Controls.Clear();
+            foreach (Control control in old) control.Dispose();
+        }
+
+        // ---------- значки и «чипы» ----------
+
+        private static readonly ToolTip Tips = new ToolTip();
+
+        /// <summary>Значок из шрифта Segoe MDL2 Assets.</summary>
+        public static Label Icon(string glyph, float size, Color color)
+        {
+            int box = (int)(size * 2.4F);
+            return new Label
+            {
+                Text = glyph,
+                Font = new Font("Segoe MDL2 Assets", size),
+                ForeColor = color,
+                AutoSize = false,
+                Width = box,
+                Height = box,
+                TextAlign = ContentAlignment.MiddleCenter,
+                BackColor = Color.Transparent
+            };
+        }
+
+        /// <summary>Небольшая квадратная кнопка со значком и подсказкой.</summary>
+        public static Button IconButton(string glyph, string tip, Color back, Color hover, Color fore, Action onClick)
+        {
+            var button = new Button { Text = glyph, Width = 38, Height = 34, Margin = new Padding(2) };
+            Theme.Style(button, back, hover, fore);
+            button.Font = new Font("Segoe MDL2 Assets", 12F);
+            Tips.SetToolTip(button, tip);
+            button.Click += (s, e) =>
+            {
+                try { onClick(); }
+                catch (Exception ex) { Errors.Show(ex); }
+            };
+            return button;
+        }
+
+        /// <summary>Небольшая цветная метка с текстом (категория, статус и т. п.).</summary>
+        public static Label Chip(string text, Color back, Color fore)
+        {
+            var font = new Font("Segoe UI", 9F);
+            int width = TextRenderer.MeasureText(text, font).Width + 18;
+            return new Label
+            {
+                Text = text,
+                Font = font,
+                BackColor = back,
+                ForeColor = fore,
+                AutoSize = false,
+                Width = width,
+                Height = 24,
+                TextAlign = ContentAlignment.MiddleCenter
+            };
         }
 
         // ---------- небольшое окно ввода текста ----------
@@ -209,6 +272,8 @@ namespace HabitTracker
         protected T Add<T>(string label, T control) where T : Control
         {
             Controls.Add(new Label { Text = label, AutoSize = false, Left = 12, Top = y + 4, Width = 118, Height = 20 });
+            var textBox = control as TextBox;
+            if (textBox != null) textBox.BorderStyle = BorderStyle.FixedSingle;
             control.Left = 135;
             control.Top = y;
             control.Width = width - 150;

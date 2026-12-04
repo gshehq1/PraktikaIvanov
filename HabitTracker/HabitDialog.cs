@@ -8,13 +8,11 @@ namespace HabitTracker
     /// <summary>
     /// Добавление и изменение привычки.
     /// habitId &lt; 0 — новая привычка. fixedUserId &gt; 0 — владелец задан (обычный пользователь).
-    /// requestId &gt; 0 — привычка создаётся из одобренной заявки (статус заявки станет «Получена»).
     /// </summary>
     public class HabitDialog : BaseDialog
     {
         private readonly int habitId;
         private readonly int fixedUserId;
-        private readonly int requestId;
 
         private readonly ComboBox cbUser;
         private readonly TextBox txtName;
@@ -23,12 +21,11 @@ namespace HabitTracker
         private readonly ComboBox cbFrequency;
         private readonly DateTimePicker dtpStart;
 
-        public HabitDialog(int habitId, int fixedUserId, string presetName = null, string presetDesc = null, int requestId = -1)
+        public HabitDialog(int habitId, int fixedUserId, string presetName = null, string presetDesc = null)
             : base(habitId < 0 ? "Новая привычка" : "Изменение привычки")
         {
             this.habitId = habitId;
             this.fixedUserId = fixedUserId;
-            this.requestId = requestId;
 
             if (fixedUserId <= 0)
             {
@@ -118,15 +115,6 @@ namespace HabitTracker
                     "VALUES (@u, @c, @f, @n, @d, @s)",
                     Db.P("u", userId), Db.P("c", category), Db.P("f", frequency),
                     Db.P("n", name), Db.P("d", description), Db.P("s", start));
-
-                if (requestId > 0)
-                {
-                    // последний шаг связанного процесса: пользователь получил привычку по заявке
-                    Db.Execute(
-                        "UPDATE habit_requests SET status_id = " +
-                        "(SELECT status_id FROM request_statuses WHERE status_name = @st) WHERE request_id = @r",
-                        Db.P("st", Statuses.Received), Db.P("r", requestId));
-                }
             }
             else
             {

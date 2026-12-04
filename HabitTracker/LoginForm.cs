@@ -45,10 +45,15 @@ namespace HabitTracker
                 Width = 230,
                 Height = 80
             };
-            var accent = new Panel { Left = 30, Top = 100, Width = 48, Height = 5, BackColor = Theme.Accent };
+            var logo = Ui.Icon(Icons.Check, 18F, Theme.Primary);
+            logo.BackColor = Color.White;
+            logo.SetBounds(30, 50, 60, 60);
+            var logoPath = new System.Drawing.Drawing2D.GraphicsPath();
+            logoPath.AddEllipse(0, 0, 60, 60);
+            logo.Region = new Region(logoPath);
             side.Controls.Add(lblBrand);
             side.Controls.Add(lblTag);
-            side.Controls.Add(accent);
+            side.Controls.Add(logo);
 
             // правая часть с полями входа
             int x = 330;
@@ -65,6 +70,8 @@ namespace HabitTracker
             };
             var lblLogin = new Label { Text = "Логин", ForeColor = Theme.Muted, Left = x, Top = 118, Width = w, Height = 22 };
             txtLogin.Font = new Font("Segoe UI", 11F);
+            txtLogin.BorderStyle = BorderStyle.FixedSingle;
+            txtPassword.BorderStyle = BorderStyle.FixedSingle;
             txtLogin.SetBounds(x, 142, w, 30);
 
             var lblPassword = new Label { Text = "Пароль", ForeColor = Theme.Muted, Left = x, Top = 188, Width = w, Height = 22 };

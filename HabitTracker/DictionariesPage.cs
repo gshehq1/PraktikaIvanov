@@ -13,8 +13,7 @@ namespace HabitTracker
         {
             { "Роли", "roles", "role_id", "role_name" },
             { "Категории", "categories", "category_id", "category_name" },
-            { "Периодичности", "frequencies", "frequency_id", "frequency_name" },
-            { "Статусы заявок", "request_statuses", "status_id", "status_name" }
+            { "Периодичности", "frequencies", "frequency_id", "frequency_name" }
         };
 
         private readonly DataGridView grid = Ui.NewGrid();

@@ -10,15 +10,6 @@ namespace HabitTracker
         public const string User = "Пользователь";
     }
 
-    /// <summary>Названия статусов заявок (таблица request_statuses).</summary>
-    public static class Statuses
-    {
-        public const string New = "Новая";
-        public const string Approved = "Одобрена";
-        public const string Rejected = "Отклонена";
-        public const string Received = "Получена";
-    }
-
     /// <summary>Текущий вошедший пользователь.</summary>
     public static class Session
     {

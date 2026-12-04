@@ -20,7 +20,7 @@ namespace HabitTracker
             {
                 try
                 {
-                    Db.EnsureStatuses();   // заодно проверяет подключение
+                    Db.EnsureSchema();   // заодно проверяет подключение
                     ready = true;
                 }
                 catch (Exception)
@@ -40,7 +40,7 @@ namespace HabitTracker
 
                 try
                 {
-                    Db.EnsureStatuses();
+                    Db.EnsureSchema();
                     ready = true;
                 }
                 catch (Exception ex)

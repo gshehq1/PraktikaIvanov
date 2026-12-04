@@ -5,6 +5,25 @@ using System.Windows.Forms;
 
 namespace HabitTracker
 {
+    /// <summary>Значки (шрифт Segoe MDL2 Assets, есть в Windows 10 и 11).</summary>
+    public static class Icons
+    {
+        public const string Home = "\uE80F";
+        public const string People = "\uE716";
+        public const string Person = "\uE77B";
+        public const string Check = "\uE73E";
+        public const string Edit = "\uE70F";
+        public const string Delete = "\uE74D";
+        public const string Add = "\uE710";
+        public const string Chat = "\uE8BD";
+        public const string Report = "\uE8A5";
+        public const string Library = "\uE8F1";
+        public const string Exit = "\uE7E8";
+        public const string Calendar = "\uE787";
+        public const string Mail = "\uE715";
+        public const string Lock = "\uE72E";
+    }
+
     /// <summary>Единое оформление приложения: цвета, шрифты, стили кнопок, таблиц и карточек.</summary>
     public static class Theme
     {
@@ -30,9 +49,16 @@ namespace HabitTracker
         public static readonly Font BoldFont = new Font("Segoe UI Semibold", 10F);
 
         /// <summary>Карточка со счётчиком (подпись и крупное число).</summary>
-        public static Panel Card(string caption, out Label valueLabel)
+        public static Panel Card(string caption, string glyph, out Label valueLabel)
         {
-            var card = new Panel { Width = 240, Height = 88, BackColor = Surface, Margin = new Padding(8) };
+            var card = new Panel { Width = 250, Height = 92, BackColor = Surface, Margin = new Padding(8) };
+            var iconBack = Ui.Icon(glyph, 14F, Primary);
+            iconBack.BackColor = PrimaryLight;
+            iconBack.SetBounds(188, 24, 44, 44);
+            var path = new System.Drawing.Drawing2D.GraphicsPath();
+            path.AddEllipse(0, 0, 44, 44);
+            iconBack.Region = new Region(path);
+            card.Controls.Add(iconBack);
             var captionLabel = new Label { Text = caption, ForeColor = Muted, Font = BaseFont, AutoSize = true, Left = 16, Top = 12 };
             valueLabel = new Label
             {
@@ -69,7 +95,7 @@ namespace HabitTracker
                 normal = Danger;
                 hover = ColorTranslator.FromHtml("#B91C1C");
             }
-            else if (text.StartsWith("Отмена") || text.StartsWith("Выйти") || text.StartsWith("Обновить"))
+            else if (text.StartsWith("Отмена") || text.StartsWith("Выйти") || text.StartsWith("Обновить") || text.StartsWith("Сбросить") || text.StartsWith("Закрыть"))
             {
                 normal = Neutral;
                 hover = ColorTranslator.FromHtml("#475569");
@@ -117,7 +143,7 @@ namespace HabitTracker
             grid.BorderStyle = BorderStyle.None;
             grid.BackgroundColor = Surface;
             grid.GridColor = Line;
-            grid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            grid.CellBorderStyle = DataGridViewCellBorderStyle.None;
             grid.EnableHeadersVisualStyles = false;
             grid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
             grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;

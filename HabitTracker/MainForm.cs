@@ -9,12 +9,12 @@ namespace HabitTracker
     /// <summary>
     /// Главное окно с боковой панелью навигации.
     /// Набор разделов зависит от роли:
-    /// Администратор — всё, Менеджер — заявки и просмотр, Пользователь — свои привычки.
+    /// Администратор — управление системой, Менеджер — работа с подопечными, Пользователь — свои привычки.
     /// </summary>
     public class MainForm : Form
     {
         private readonly Panel content = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Background };
-        private readonly Panel titleBar = new Panel { Dock = DockStyle.Top, Height = 64, BackColor = Theme.Surface };
+        private readonly Panel titleBar = new Panel { Dock = DockStyle.Top, Height = 64, BackColor = Theme.Background };
         private readonly Label lblTitle = new Label();
         private readonly Panel sidebar = new Panel { Dock = DockStyle.Left, Width = 250, BackColor = Theme.Sidebar };
         private readonly FlowLayoutPanel nav = new FlowLayoutPanel
@@ -23,10 +23,11 @@ namespace HabitTracker
             FlowDirection = FlowDirection.TopDown,
             WrapContents = false,
             BackColor = Theme.Sidebar,
-            Padding = new Padding(0, 8, 0, 0)
+            Padding = new Padding(0, 6, 0, 0)
         };
+        private Label lblUser;
 
-        private readonly List<Button> navButtons = new List<Button>();
+        private readonly List<NavItem> navItems = new List<NavItem>();
         private readonly List<string> titles = new List<string>();
         private readonly List<Control> pages = new List<Control>();
 
@@ -41,12 +42,12 @@ namespace HabitTracker
             MinimumSize = new Size(1000, 560);
             StartPosition = FormStartPosition.CenterScreen;
 
-            // заголовок текущего раздела над содержимым
+            // заголовок текущего раздела
             lblTitle.Font = new Font("Segoe UI Semibold", 18F);
             lblTitle.ForeColor = Theme.TextColor;
             lblTitle.AutoSize = true;
             lblTitle.Left = 24;
-            lblTitle.Top = 14;
+            lblTitle.Top = 16;
             titleBar.Controls.Add(lblTitle);
 
             BuildSidebar();
@@ -61,53 +62,61 @@ namespace HabitTracker
 
         private void BuildSidebar()
         {
-            // название приложения
-            var brand = new Panel { Dock = DockStyle.Top, Height = 84, BackColor = Theme.Sidebar };
+            // название приложения со значком
+            var brand = new Panel { Dock = DockStyle.Top, Height = 80, BackColor = Theme.Sidebar };
+            var logo = Ui.Icon(Icons.Check, 13F, Color.White);
+            logo.BackColor = Theme.Primary;
+            logo.SetBounds(20, 20, 40, 40);
+            var logoPath = new System.Drawing.Drawing2D.GraphicsPath();
+            logoPath.AddEllipse(0, 0, 40, 40);
+            logo.Region = new Region(logoPath);
             var lblBrand = new Label
             {
                 Text = "Трекер привычек",
-                Font = new Font("Segoe UI Semibold", 15F),
+                Font = new Font("Segoe UI Semibold", 13F),
                 ForeColor = Color.White,
                 AutoSize = true,
-                Left = 20,
-                Top = 26
+                Left = 70,
+                Top = 27
             };
-            var accent = new Panel { Left = 22, Top = 62, Width = 40, Height = 4, BackColor = Theme.Primary };
+            brand.Controls.Add(logo);
             brand.Controls.Add(lblBrand);
-            brand.Controls.Add(accent);
 
-            // имя пользователя, роль и кнопка выхода внизу
-            var bottom = new Panel { Dock = DockStyle.Bottom, Height = 122, BackColor = Theme.Sidebar };
-            var lblUser = new Label
+            // пользователь и выход внизу
+            var bottom = new Panel { Dock = DockStyle.Bottom, Height = 124, BackColor = Theme.Sidebar };
+            var avatar = new AvatarPanel(Session.FullName, 40) { Left = 20, Top = 14 };
+            avatar.BackColor = Theme.Sidebar;
+            lblUser = new Label
             {
                 Text = Session.FullName,
                 Font = Theme.BoldFont,
                 ForeColor = Color.White,
                 AutoSize = false,
                 AutoEllipsis = true,
-                Left = 20,
+                Left = 70,
                 Top = 14,
-                Width = 210,
-                Height = 22
+                Width = 164,
+                Height = 20
             };
             var lblRole = new Label
             {
                 Text = Session.Role,
-                Font = Theme.BaseFont,
+                Font = new Font("Segoe UI", 9F),
                 ForeColor = ColorTranslator.FromHtml("#94A3B8"),
                 AutoSize = false,
-                Left = 20,
-                Top = 38,
-                Width = 210,
-                Height = 22
+                Left = 70,
+                Top = 34,
+                Width = 164,
+                Height = 20
             };
-            var btnLogout = new Button { Text = "Выйти", Left = 20, Top = 70, Width = 210, Height = 38 };
+            var btnLogout = new Button { Text = "Выйти", Left = 20, Top = 70, Width = 210, Height = 40 };
             Theme.Style(btnLogout, Theme.SidebarHover, ColorTranslator.FromHtml("#374151"), Color.White);
             btnLogout.Click += (s, e) =>
             {
                 LoggedOut = true;
                 Close();
             };
+            bottom.Controls.Add(avatar);
             bottom.Controls.Add(lblUser);
             bottom.Controls.Add(lblRole);
             bottom.Controls.Add(btnLogout);
@@ -120,60 +129,49 @@ namespace HabitTracker
 
         private void BuildPages()
         {
+            var profile = new ProfilePage();
+            profile.ProfileChanged += () => lblUser.Text = Session.FullName;
+
             switch (Session.Role)
             {
                 case RoleNames.Admin:
-                    AddPage("Пользователи", new UsersPage());
-                    AddPage("Привычки", new HabitsPage(false, true));
-                    AddPage("Заявки", new RequestsPage(RequestMode.Admin));
-                    AddPage("Справочники", new DictionariesPage());
-                    AddPage("Отчёт", new StatsPage(true));
+                    AddPage(Icons.Home, "Обзор", new OverviewPage());
+                    AddPage(Icons.People, "Пользователи", new UsersPage());
+                    AddPage(Icons.Check, "Привычки", new HabitsPage(false, true));
+                    AddPage(Icons.Library, "Справочники", new DictionariesPage());
+                    AddPage(Icons.Report, "Отчёт", new StatsPage(true));
                     break;
 
                 case RoleNames.Manager:
-                    AddPage("Заявки на привычки", new RequestsPage(RequestMode.Manager));
-                    AddPage("Привычки пользователей", new HabitsPage(false, false));
-                    AddPage("Отчёт", new StatsPage(true));
+                    AddPage(Icons.People, "Подопечные", new WardsPage());
+                    AddPage(Icons.Check, "Привычки пользователей", new HabitsPage(false, false));
+                    AddPage(Icons.Chat, "Мои рекомендации", new CommentsPage(CommentsMode.Manager));
+                    AddPage(Icons.Report, "Отчёт", new StatsPage(true));
                     break;
 
                 default:
-                    AddPage("Мои привычки", new HabitsPage(true, true));
-                    AddPage("Статистика", new StatsPage(false));
-                    AddPage("Мои заявки", new RequestsPage(RequestMode.User));
+                    AddPage(Icons.Check, "Мои привычки", new HabitsPage(true, true));
+                    AddPage(Icons.Chat, "Рекомендации", new CommentsPage(CommentsMode.User));
+                    AddPage(Icons.Calendar, "Статистика", new StatsPage(false));
                     break;
             }
+
+            AddPage(Icons.Person, "Профиль", profile);
         }
 
-        private void AddPage(string title, Control page)
+        private void AddPage(string glyph, string title, Control page)
         {
             int index = pages.Count;
 
-            var button = new Button
-            {
-                Text = title,
-                Width = 250,
-                Height = 48,
-                Margin = new Padding(0, 1, 0, 1),
-                FlatStyle = FlatStyle.Flat,
-                TextAlign = ContentAlignment.MiddleLeft,
-                Padding = new Padding(22, 0, 0, 0),
-                Font = Theme.BaseFont,
-                ForeColor = Theme.SidebarText,
-                BackColor = Theme.Sidebar,
-                Cursor = Cursors.Hand,
-                UseVisualStyleBackColor = false
-            };
-            button.FlatAppearance.BorderSize = 0;
-            button.FlatAppearance.MouseOverBackColor = Theme.SidebarHover;
-            button.FlatAppearance.MouseDownBackColor = Theme.SidebarHover;
-            button.Click += (s, e) => SelectPage(index);
-            nav.Controls.Add(button);
+            var item = new NavItem(glyph, title);
+            item.Click += (s, e) => SelectPage(index);
+            nav.Controls.Add(item);
 
             page.Dock = DockStyle.Fill;
             page.Visible = false;
             content.Controls.Add(page);
 
-            navButtons.Add(button);
+            navItems.Add(item);
             titles.Add(title);
             pages.Add(page);
         }
@@ -184,12 +182,8 @@ namespace HabitTracker
 
             for (int i = 0; i < pages.Count; i++)
             {
-                bool active = i == index;
-                pages[i].Visible = active;
-                navButtons[i].BackColor = active ? Theme.Primary : Theme.Sidebar;
-                navButtons[i].ForeColor = active ? Color.White : Theme.SidebarText;
-                navButtons[i].Font = active ? Theme.BoldFont : Theme.BaseFont;
-                navButtons[i].FlatAppearance.MouseOverBackColor = active ? Theme.Primary : Theme.SidebarHover;
+                pages[i].Visible = i == index;
+                navItems[i].Active = i == index;
             }
             lblTitle.Text = titles[index];
 

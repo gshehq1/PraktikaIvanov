@@ -102,8 +102,10 @@ namespace HabitTracker
 
             string sql =
                 "SELECT u.user_id AS \"Код\", CAST(u.login AS text) AS \"Логин\", CAST(u.full_name AS text) AS \"ФИО\", " +
-                "CAST(u.email AS text) AS \"Email\", r.role_name AS \"Роль\", u.registered_at AS \"Дата регистрации\" " +
+                "CAST(u.email AS text) AS \"Email\", r.role_name AS \"Роль\", u.registered_at AS \"Дата регистрации\", " +
+                "COALESCE(CAST(cu.full_name AS text), '—') AS \"Куратор\" " +
                 "FROM users u JOIN roles r ON r.role_id = u.role_id " +
+                "LEFT JOIN users cu ON cu.user_id = u.curator_id " +
                 (where.Count > 0 ? "WHERE " + string.Join(" AND ", where) + " " : "") +
                 "ORDER BY " + order;
 
